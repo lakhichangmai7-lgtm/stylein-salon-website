@@ -203,25 +203,6 @@ footer small{color:#9a8a6d;display:block;margin-top:26px;line-height:1.6}
 }
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 
-/* external-link sheet + booking message (shown in-page; outside https
-   navigation is blocked inside the published frame) */
-dialog#linkSheet{border:0;padding:0;background:transparent;max-width:min(520px,94vw);width:100%}
-dialog#linkSheet::backdrop{background:rgba(8,6,4,.72)}
-.sheet{background:var(--card);color:inherit;border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;gap:12px}
-@media (prefers-color-scheme: dark){.sheet{color:#f3ead9}}
-.sheet h3{margin:0;font-size:1.45rem}
-.sheet .big{margin:0;font-size:1.6rem;font-weight:600;letter-spacing:.02em;color:var(--gold)}
-.sheet p.hint{margin:0;color:var(--muted);line-height:1.55;font-size:.95rem}
-.copybox{font:inherit;width:100%;padding:.8rem .95rem;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:inherit;resize:none;word-break:break-all;line-height:1.55}
-.sheet .row,.ready .row{display:flex;flex-wrap:wrap;gap:10px}
-.sheet .row .btn,.ready .row .btn{justify-content:center;flex:1 1 auto}
-.copystatus{margin:0;color:var(--green);font-weight:600;min-height:1.2em;font-size:.95rem}
-.ready{border:1px solid var(--gold);border-radius:16px;background:var(--paper2);padding:18px;display:grid;gap:12px}
-.ready[hidden]{display:none}
-.ready h3{margin:0;font-size:1.3rem}
-.ready .num{margin:0;font-size:1.55rem;font-weight:600}
-.ready .num a{color:var(--gold);text-decoration:none}
-.ready p.hint{margin:0;color:var(--muted);line-height:1.55;font-size:.95rem}
 
 </style>
 </head>
@@ -366,7 +347,7 @@ dialog#linkSheet::backdrop{background:rgba(8,6,4,.72)}
     <div class="sec-head">
       <div class="eyebrow">Book &amp; Visit</div>
       <h2>Reserve your chair</h2>
-      <p>Book a salon visit or home service — pick your service, date and time slot, and your booking message will be ready to copy and send to us on WhatsApp at <strong>070024 54369</strong>. No account, no waiting on hold.</p>
+      <p>Book a salon visit or home service — pick your service, date and time slot, and WhatsApp will open with your booking ready to send to us at <strong>070024 54369</strong> — just tap send. No account, no waiting on hold.</p>
     </div>
     <div class="bookgrid">
       <form class="booking" id="bookForm">
@@ -405,20 +386,7 @@ dialog#linkSheet::backdrop{background:rgba(8,6,4,.72)}
         <label>Anything we should know? <span style="color:var(--muted);font-weight:400">(optional)</span>
           <textarea name="notes" rows="2" placeholder="Hair length, reference look, occasion…"></textarea>
         </label>
-        <button class="btn btn-wa" type="submit" style="justify-content:center">Prepare Booking Message</button>
-        <div class="ready" id="bookingReady" hidden>
-          <h3>Your booking message is ready</h3>
-          <p class="hint">Send it to us on WhatsApp at this number:</p>
-          <p class="num"><a href="tel:+917002454369">070024 54369</a></p>
-          <textarea class="copybox" id="bookingMsg" rows="9" readonly aria-label="Your booking message"></textarea>
-          <div class="row">
-            <button class="btn btn-wa" type="button" id="copyBooking">Copy booking message</button>
-            <a class="btn btn-dark" id="openWaApp" href="whatsapp://send?phone=917002454369">Open WhatsApp app</a>
-            <a class="btn btn-gold" href="tel:+917002454369">Call 070024 54369</a>
-          </div>
-          <p class="hint">Tap “Copy booking message”, open WhatsApp, search <strong>070024 54369</strong> and paste. If “Open WhatsApp app” does not work on your phone, the copy way always works.</p>
-          <p class="copystatus" id="bookingCopyStatus" aria-live="polite"></p>
-        </div>
+        <button class="btn btn-wa" type="submit" style="justify-content:center">Book on WhatsApp</button>
         <p style="margin:0;color:var(--muted);font-size:.9rem;text-align:center">Prefer to talk? <a href="tel:+917002454369"><strong>Call 070024 54369</strong></a></p>
       </form>
 
@@ -482,20 +450,6 @@ dialog#linkSheet::backdrop{background:rgba(8,6,4,.72)}
   <button class="btn btn-gold close" id="lightClose" style="width:100%;justify-content:center">Close</button>
 </dialog>
 
-<dialog id="linkSheet" aria-labelledby="linkSheetTitle">
-  <div class="sheet">
-    <h3 id="linkSheetTitle">Open link</h3>
-    <p class="big" id="linkSheetBig" hidden></p>
-    <p class="hint" id="linkSheetHint"></p>
-    <textarea class="copybox" id="linkSheetText" rows="3" readonly aria-label="Link details to copy"></textarea>
-    <div class="row">
-      <button class="btn btn-gold" type="button" id="linkSheetCopy">Copy</button>
-      <a class="btn btn-wa" id="linkSheetApp" href="tel:+917002454369" hidden>Open app</a>
-      <button class="btn btn-dark" type="button" id="linkSheetClose">Close</button>
-    </div>
-    <p class="copystatus" id="linkSheetStatus" aria-live="polite"></p>
-  </div>
-</dialog>
 
 <script>
 var CATEGORY_LABELS={
@@ -654,77 +608,6 @@ function syncPrice(){
 }
 sel.addEventListener('change',syncPrice);
 syncPrice();
-/* Outside links (WhatsApp, Instagram, Facebook, YouTube, Google Maps)
-   cannot be navigated to from inside this page's frame: on a customer's
-   phone that shows "Webpage not available / ERR_BLOCKED_BY_CSP" and the
-   salon page is lost. So a tap never navigates anywhere. Instead it
-   opens an in-page sheet showing the number / handle / link as plain
-   copyable text, with a Copy button and, where one exists, an app-scheme
-   button (whatsapp://, instagram://, geo:, tel:) that can hand off to
-   the installed app. If the app button does nothing, the copied text
-   still gets the customer there manually. */
-function copyText(text,box,statusEl,doneMsg){
-  function fallback(){
-    if(box){box.focus();box.select();try{box.setSelectionRange(0,box.value.length);}catch(err){}}
-    try{
-      if(document.execCommand&&document.execCommand('copy')){statusEl.textContent=doneMsg;return;}
-    }catch(err){}
-    statusEl.textContent='Text is selected — long-press it and tap Copy.';
-  }
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){statusEl.textContent=doneMsg;},fallback);
-  }else fallback();
-}
-var linkSheet=document.getElementById('linkSheet');
-function describeOutside(url){
-  var text='';
-  try{text=new URL(url).searchParams.get('text')||'';}catch(err){}
-  if(url.indexOf('wa.me/')>-1)return{
-    title:'WhatsApp — Stylein Salon',big:'070024 54369',
-    hint:'Copy the number and search it in WhatsApp, or copy the link and open it in your browser. You can also try the app button.',
-    box:'WhatsApp: 070024 54369\nLink: '+url,
-    app:'whatsapp://send?phone=917002454369'+(text?'&text='+encodeURIComponent(text):''),
-    appLabel:'Open WhatsApp app'};
-  if(url.indexOf('instagram.com')>-1)return{
-    title:'Instagram — Stylein Salon',big:'@styleinunisexsalonandacademy',
-    hint:'Copy the handle and search it in Instagram, or copy the link and open it in your browser. You can also try the app button.',
-    box:'Instagram: @styleinunisexsalonandacademy\nLink: '+url,
-    app:'instagram://user?username=styleinunisexsalonandacademy',appLabel:'Open Instagram app'};
-  if(url.indexOf('facebook.com')>-1)return{
-    title:'Facebook — Stylein Salon',big:'Stylein unisex salon Academy',
-    hint:'Copy the page name and search it in Facebook, or copy the link and open it in your browser. You can also try the app button.',
-    box:'Facebook: Stylein unisex salon Academy\nLink: '+url,
-    app:'fb://profile/61596831118950',appLabel:'Open Facebook app'};
-  if(url.indexOf('youtube.com')>-1)return{
-    title:'YouTube — Stylein Salon',big:'@styleinunisexsalon',
-    hint:'Copy the handle and search it in YouTube, or copy the link and open it in your browser. You can also try the app button.',
-    box:'YouTube: @styleinunisexsalon\nLink: '+url,
-    app:'youtube://www.youtube.com/@styleinunisexsalon',appLabel:'Open YouTube app'};
-  if(url.indexOf('google.com/maps')>-1)return{
-    title:'Google Maps — Stylein Salon',big:'Stylein Unisex Salon and Academy, Rangapara',
-    hint:'Copy the address and search it in Google Maps, or copy the link and open it in your browser. You can also try the app button.',
-    box:'Stylein Unisex Salon and Academy, Sai Fashion Complex, Mahatma Gandhi Road, near Axis Bank, Rangapara, Assam 784505\nLink: '+url,
-    app:'geo:0,0?q=Stylein+Unisex+Salon+and+Academy+Rangapara+Assam',appLabel:'Open in Maps app'};
-  return{title:'Link',big:'',hint:'Copy this link and open it in your browser.',box:url,app:'',appLabel:''};
-}
-function showOutside(url){
-  var d=describeOutside(url);
-  document.getElementById('linkSheetTitle').textContent=d.title;
-  var big=document.getElementById('linkSheetBig');
-  big.textContent=d.big;big.hidden=!d.big;
-  document.getElementById('linkSheetHint').textContent=d.hint;
-  document.getElementById('linkSheetText').value=d.box;
-  document.getElementById('linkSheetStatus').textContent='';
-  var app=document.getElementById('linkSheetApp');
-  if(d.app){app.href=d.app;app.textContent=d.appLabel;app.hidden=false;}else app.hidden=true;
-  if(linkSheet.showModal)linkSheet.showModal();else linkSheet.setAttribute('open','');
-}
-document.getElementById('linkSheetCopy').addEventListener('click',function(){
-  var box=document.getElementById('linkSheetText');
-  copyText(box.value,box,document.getElementById('linkSheetStatus'),'Copied ✓');
-});
-document.getElementById('linkSheetClose').addEventListener('click',function(){linkSheet.close();});
-linkSheet.addEventListener('click',function(e){if(e.target===linkSheet)linkSheet.close();});
 document.getElementById('bookForm').addEventListener('submit',function(e){
   e.preventDefault();
   if(isTuesday(dateInput.value)){tuesdayNote.hidden=false;dateInput.focus();return;}
@@ -749,23 +632,10 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
   ];
   if(place==='Home service')lines.push('Home address: '+f.get('address'));
   if(f.get('notes'))lines.push('Note: '+f.get('notes'));
-  /* Never navigate to wa.me from inside the frame (blocked by CSP on
-     customers' phones). Show the full message to copy, the salon's
-     WhatsApp number, and an app-scheme button as a shortcut. */
-  var msg=lines.join('\n');
-  document.getElementById('bookingMsg').value=msg;
-  document.getElementById('openWaApp').href='whatsapp://send?phone=917002454369&text='+encodeURIComponent(msg);
-  document.getElementById('bookingCopyStatus').textContent='';
-  var ready=document.getElementById('bookingReady');
-  ready.hidden=false;
-  ready.scrollIntoView({block:'center'});
+  /* Open WhatsApp directly with the booking message ready to send. */
+  window.location.href='https://wa.me/917002454369?text='+encodeURIComponent(lines.join('\n'));
 });
 
-document.getElementById('copyBooking').addEventListener('click',function(){
-  var box=document.getElementById('bookingMsg');
-  copyText(box.value,box,document.getElementById('bookingCopyStatus'),
-    'Booking message copied ✓ Now paste it in WhatsApp to 070024 54369.');
-});
 
 
 /* gallery */
@@ -807,16 +677,6 @@ dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
   }catch(e){}
 })();
 
-/* Every outside https link opens the in-page sheet instead of
-   navigating (see showOutside above). tel: links are left alone so
-   Call buttons still dial. */
-document.querySelectorAll('a[href^="https://"],a[href^="http://"]').forEach(function(a){
-  a.addEventListener('click',function(e){
-    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-    e.preventDefault();
-    showOutside(a.href);
-  });
-});
 </script>
 </body>
 </html>
