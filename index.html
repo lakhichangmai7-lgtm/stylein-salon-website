@@ -145,10 +145,10 @@ section{padding:72px 0}
 .gal button:hover img,.gal button:focus-visible img{transform:scale(1.06)}
 @media (prefers-reduced-motion: reduce){.gal img{transition:none}.gal button:hover img{transform:none}}
 .gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;text-align:left;color:#fff;font-size:.92rem;font-weight:500;background:linear-gradient(transparent,rgba(0,0,0,.72))}
-dialog#lightbox{border:0;padding:0;background:transparent;max-width:min(920px,94vw)}
-dialog#lightbox::backdrop{background:rgba(8,6,4,.88)}
-dialog#lightbox img{border-radius:16px;max-height:82vh;width:100%;object-fit:contain;background:#000}
-dialog#lightbox .close{margin-top:12px}
+dialog#lightbox{border:0;padding:0;margin:0;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#000;overflow:hidden}
+dialog#lightbox::backdrop{background:#000}
+dialog#lightbox img{border-radius:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;object-fit:contain;object-position:center center;display:block;background:#000}
+dialog#lightbox .close{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:2;width:auto!important;margin:0}
 
 /* booking */
 .bookgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start}
@@ -764,11 +764,11 @@ dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
 <!-- STYLEIN PHOTO LIGHTBOX FIX -->
 <style id="photo-lightbox-style">
 #service-gallery img,#styles img,.gal img{cursor:zoom-in!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#photo-lightbox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.94);padding:12px;box-sizing:border-box}
-#photo-lightbox.open{display:flex}
-#photo-lightbox img{max-width:100%;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);width:auto;height:auto;object-fit:contain;display:block;border-radius:10px;cursor:zoom-out}
+#photo-lightbox{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:9999;display:none;background:#000;padding:0;margin:0;box-sizing:border-box;overflow:hidden}
+#photo-lightbox.open{display:block}
+#photo-lightbox img{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;object-fit:contain;object-position:center center;display:block;border-radius:0;background:#000;cursor:zoom-out}
 #photo-lightbox-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:10000;width:52px;height:52px;border:0;border-radius:50%;background:#d4af37;color:#000;font-size:32px;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.5)}
-#photo-lightbox-caption{position:absolute;left:12px;right:76px;bottom:max(14px,env(safe-area-inset-bottom));color:#fff;font-size:15px;font-weight:600;text-shadow:0 1px 6px #000;pointer-events:none}
+#photo-lightbox-caption{position:absolute;left:0;right:0;bottom:0;z-index:10000;padding:28px 76px calc(14px + env(safe-area-inset-bottom)) 14px;color:#fff;font-size:15px;font-weight:600;text-shadow:0 1px 6px #000;background:linear-gradient(transparent,rgba(0,0,0,.75));pointer-events:none;box-sizing:border-box}
 </style>
 <script id="photo-lightbox-script">
 (function(){
