@@ -760,5 +760,82 @@ dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
 })();
 
 </script>
+
+<!-- STYLEIN PHOTO LIGHTBOX FIX -->
+<style id="photo-lightbox-style">
+#service-gallery img,#styles img,.gal img{cursor:zoom-in!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#photo-lightbox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.94);padding:12px;box-sizing:border-box}
+#photo-lightbox.open{display:flex}
+#photo-lightbox img{max-width:100%;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);width:auto;height:auto;object-fit:contain;display:block;border-radius:10px;cursor:zoom-out}
+#photo-lightbox-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:10000;width:52px;height:52px;border:0;border-radius:50%;background:#d4af37;color:#000;font-size:32px;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#photo-lightbox-caption{position:absolute;left:12px;right:76px;bottom:max(14px,env(safe-area-inset-bottom));color:#fff;font-size:15px;font-weight:600;text-shadow:0 1px 6px #000;pointer-events:none}
+</style>
+<script id="photo-lightbox-script">
+(function(){
+  if(window.__styleinPhotoLightbox)return;
+  window.__styleinPhotoLightbox=true;
+  function ensureOverlay(){
+    var overlay=document.getElementById('photo-lightbox');
+    if(overlay)return overlay;
+    overlay=document.createElement('div');
+    overlay.id='photo-lightbox';
+    overlay.setAttribute('role','dialog');
+    overlay.setAttribute('aria-modal','true');
+    overlay.setAttribute('aria-label','Photo viewer');
+    overlay.innerHTML='<button type="button" id="photo-lightbox-close" aria-label="Close photo">&times;</button><img id="photo-lightbox-img" alt=""><div id="photo-lightbox-caption"></div>';
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click',function(){closeLightbox();});
+    return overlay;
+  }
+  var previousOverflow='';
+  function openLightbox(img){
+    var overlay=ensureOverlay();
+    var big=overlay.querySelector('#photo-lightbox-img');
+    var caption=overlay.querySelector('#photo-lightbox-caption');
+    big.src=img.currentSrc||img.src;
+    big.alt=img.alt||'';
+    var card=img.closest?img.closest('article'):null;
+    var title=card?card.querySelector('h4,h3'):null;
+    caption.textContent=(title&&title.textContent.trim())||img.alt||'';
+    previousOverflow=document.documentElement.style.overflow;
+    document.documentElement.style.overflow='hidden';
+    document.body.style.overflow='hidden';
+    overlay.classList.add('open');
+  }
+  function closeLightbox(){
+    var overlay=document.getElementById('photo-lightbox');
+    if(!overlay)return;
+    overlay.classList.remove('open');
+    var big=overlay.querySelector('#photo-lightbox-img');
+    if(big)big.removeAttribute('src');
+    document.documentElement.style.overflow=previousOverflow;
+    document.body.style.overflow='';
+  }
+  document.addEventListener('click',function(e){
+    var target=e.target;
+    if(!target)return;
+    if(target.closest&&target.closest('#photo-lightbox'))return;
+    var img=null;
+    if(target.closest){
+      img=target.closest('#service-gallery img, #styles img, .gal img');
+    }
+    if(!img&&target.tagName==='IMG'&&target.matches&&target.matches('#service-gallery img, #styles img, .gal img')){
+      img=target;
+    }
+    if(!img)return;
+    e.preventDefault();
+    e.stopPropagation();
+    openLightbox(img);
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'||e.key==='Esc')closeLightbox();
+  });
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',ensureOverlay);
+  }else{
+    ensureOverlay();
+  }
+})();
+</script>
 </body>
 </html>
